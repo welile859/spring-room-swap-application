@@ -1,19 +1,17 @@
 # RoomSwap
 
-**A Full-Stack Room-Sharing Application**
+**A Room-Swapping Platform for University of the Western Cape Students**
 
-RoomSwap is a web application designed to help people find available rooms and connect with the people offering them.
-
-The project demonstrates full-stack development, secure authentication, cloud image storage and real-time communication.
+RoomSwap is a full-stack web application designed specifically for UWC students who want to swap their current accommodation with another student's room. The platform provides a convenient way for students to browse room listings, connect with other students and arrange accommodation swaps.
 
 ## Features
 
-- User registration and login
-- Secure authentication using JWT
+- Student registration and login
+- Secure user authentication using JWT
 - Browse and search available room listings
-- Post rooms with images
+- Post room listings with images
 - User profiles
-- Private real-time messaging
+- Private real-time messaging between students
 - Unread message notifications
 
 ## Technologies Used
@@ -30,12 +28,11 @@ The project demonstrates full-stack development, secure authentication, cloud im
 
 ## Project Structure
 
-- **Frontend:** React application responsible for the user interface.
-- **Backend:** Spring Boot REST API handling application logic, authentication and data management.
-- **Database:** PostgreSQL stores user accounts, room listings and messages.
-- **Cloud Storage:** AWS S3 stores room listing images.
+- **Frontend:** React application providing the user interface.
+- **Backend:** Spring Boot REST API managing application logic, authentication and communication.
+- **Database:** PostgreSQL stores student accounts, room listings and messages.
+- **Cloud Storage:** AWS S3 stores images uploaded with room listings.
 
-## Purpose
+## Project Purpose
 
-RoomSwap was developed as a practical full-stack project to apply software engineering concepts and gain experience building a complete web application using modern technologies.
-
+RoomSwap was developed to address the accommodation needs of UWC students by providing a dedicated platform for finding and arranging room swaps. It also demonstrates practical experience in full-stack development, database management, application security and real-time communication.
