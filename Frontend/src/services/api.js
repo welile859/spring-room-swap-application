@@ -7,21 +7,23 @@ const api = axios.create({
         "Content-Type": "application/json",
     },
     withCredentials: true,
-
-    // Allow Axios to read the CSRF cookie on cross-origin requests.
     withXSRFToken: true,
     xsrfCookieName: "XSRF-TOKEN",
     xsrfHeaderName: "X-XSRF-TOKEN",
 });
 
-// Obtain a CSRF token before every request that changes data.
 api.interceptors.request.use(async (config) => {
     const method = config.method?.toLowerCase();
 
     const requiresCsrf = ["post", "put", "patch", "delete"];
 
     if (requiresCsrf.includes(method)) {
-        await api.get("/auth/csrf");
+        const csrfResponse = await api.get("/auth/csrf");
+
+        config.headers = config.headers || {};
+
+        config.headers[csrfResponse.data.headerName] =
+            csrfResponse.data.token;
     }
 
     return config;
@@ -45,13 +47,11 @@ export const registerUser = async (registerData) => {
 export const createRoom = async (roomData, images) => {
     const formData = new FormData();
 
-    // Add room details
     formData.append("roomTitle", roomData.roomTitle);
     formData.append("description", roomData.description);
     formData.append("location", roomData.location);
     formData.append("genderPreferrence", roomData.genderPreference);
 
-    // Add room pictures
     images.forEach((image) => {
         formData.append("roomPictures", image);
     });

@@ -5,8 +5,8 @@ import com.codewithwegza.roomswapapplication.Services.AuthService;
 import com.codewithwegza.roomswapapplication.dto.AuthenticatedUser;
 import com.codewithwegza.roomswapapplication.dto.LoginRequest;
 import com.codewithwegza.roomswapapplication.dto.RegisterRequest;
-import org.springframework.security.web.csrf.CsrfToken;
 
+import org.springframework.security.web.csrf.CsrfToken;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.http.HttpHeaders;
@@ -35,15 +35,6 @@ public class AuthController {
     @PostMapping("/register")
     public String register(@RequestBody RegisterRequest registerRequest) {
         return authService.register(registerRequest);
-    }
-
-    @GetMapping("/verify")
-    public ResponseEntity<String> verifyEmail(
-            @RequestParam String token) {
-
-        String result = authService.verifyEmail(token);
-
-        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/login")
@@ -97,7 +88,6 @@ public class AuthController {
 
         Long userId = Long.parseLong(authentication.getName());
 
-        // We'll implement this lookup in the next step.
         return authService.getAuthenticatedUser(userId);
     }
 }
