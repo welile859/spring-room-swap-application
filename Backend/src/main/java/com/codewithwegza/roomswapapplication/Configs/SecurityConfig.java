@@ -30,6 +30,11 @@ public class SecurityConfig {
         CookieCsrfTokenRepository csrfTokenRepository =
                 CookieCsrfTokenRepository.withHttpOnlyFalse();
 
+        csrfTokenRepository.setCookieCustomizer(cookie -> {
+            cookie.secure(true);
+            cookie.sameSite("None");
+        });
+
         http
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(csrfTokenRepository)

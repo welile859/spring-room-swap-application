@@ -47,10 +47,10 @@ public class AuthController {
         ResponseCookie cookie = ResponseCookie
                 .from("ACCESS_TOKEN", jwtToken)
                 .httpOnly(true)
-                .secure(false)
+                .secure(true)
                 .path("/")
                 .maxAge(Duration.ofMinutes(10))
-                .sameSite("Lax")
+                .sameSite("None")
                 .build();
 
         response.addHeader(
@@ -68,10 +68,10 @@ public class AuthController {
         ResponseCookie cookie = ResponseCookie
                 .from("ACCESS_TOKEN", "")
                 .httpOnly(true)
-                .secure(false)
+                .secure(true)
                 .path("/")
                 .maxAge(Duration.ZERO)
-                .sameSite("Lax")
+                .sameSite("None")
                 .build();
 
         response.addHeader(
@@ -91,3 +91,4 @@ public class AuthController {
         return authService.getAuthenticatedUser(userId);
     }
 }
+
