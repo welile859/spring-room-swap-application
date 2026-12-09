@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from "react";
+
 import {
     FiHome,
     FiPlusSquare,
@@ -11,7 +12,7 @@ import {
 } from "react-icons/fi";
 
 import { useNavigate, useLocation } from "react-router-dom";
-import { logoutUser } from "../services/api";
+import api, { logoutUser } from "../services/api";
 
 function PublicSidebar() {
 
@@ -30,15 +31,10 @@ function PublicSidebar() {
 
             try {
 
-                const response = await fetch(
-                    "http://localhost:8080/api/auth/me",
-                    {
-                        credentials: "include"
-                    }
-                );
+                const response = await api.get("/auth/me");
 
                 if (active) {
-                    setIsLoggedIn(response.ok);
+                    setIsLoggedIn(response.status === 200);
                 }
 
             } catch (error) {
