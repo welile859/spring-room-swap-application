@@ -11,7 +11,7 @@ import {
     FiEdit2
 } from "react-icons/fi";
 
-import Navbar from "../components/Navbar";
+import Navbar from "../components/NavBar";
 import websocketService from "../services/webSocketServices";
 import { logoutUser } from "../services/api";
 

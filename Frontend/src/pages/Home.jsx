@@ -2,8 +2,8 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import PublicSidebar from "../components/PublicSidebar";
-import Navbar from "../components/Navbar";
+import PublicSidebar from "../components/PublicSideBar";
+import Navbar from "../components/NavBar";
 import RoomCard from "../components/RoomCard";
 
 function Home() {

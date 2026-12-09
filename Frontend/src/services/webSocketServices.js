@@ -12,7 +12,7 @@ class WebSocketService {
     connect(onConnected) {
 
         this.stompClient = new Client({
-            webSocketFactory: () => new SockJS("http://localhost:8080/ws"),
+            webSocketFactory: () => new SockJS(`${import.meta.env.VITE_API_URL.replace("/api", "")}/ws`),
 
             onConnect: () => {
                 console.log("WebSocket connected successfully!");

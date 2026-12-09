@@ -11,7 +11,7 @@ import {
     FiMapPin
 } from "react-icons/fi";
 
-import Navbar from "../components/Navbar";
+import Navbar from "../components/NavBar";
 import { createRoom, logoutUser } from "../services/api.js";
 
 import "./PostRoom.css";

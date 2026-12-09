@@ -15,7 +15,7 @@ import {
 
 import { useNavigate } from "react-router-dom";
 
-import Navbar from "../components/Navbar";
+import Navbar from "../components/NavBar";
 import { logoutUser } from "../services/api";
 
 import "./Profile.css";

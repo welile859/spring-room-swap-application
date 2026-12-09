@@ -2,8 +2,8 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import PublicSidebar from "../components/PublicSidebar";
-import Navbar from "../components/Navbar";
+import PublicSidebar from "../components/PublicSideBar";
+import Navbar from "../components/NavBar";
 import { loginUser } from "../services/api";
 
 import InvalidCredentialsCard
