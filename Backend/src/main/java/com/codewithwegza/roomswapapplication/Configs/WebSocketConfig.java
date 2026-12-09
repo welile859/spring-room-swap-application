@@ -36,7 +36,10 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                 .addInterceptors(
                         new SessionHandshakeInterceptor(jwtService, authService)
                 )
-                .setAllowedOrigins("http://localhost:5173")
+                .setAllowedOrigins(
+                        "http://localhost:5173",
+                        "https://spring-room-swap-application.vercel.app"
+                )
                 .withSockJS();
     }
 
