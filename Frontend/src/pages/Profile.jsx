@@ -16,7 +16,7 @@ import {
 import { useNavigate } from "react-router-dom";
 
 import Navbar from "../components/NavBar";
-import { logoutUser } from "../services/api";
+import api, { logoutUser } from "../services/api";
 
 import "./Profile.css";
 
@@ -31,7 +31,6 @@ function Profile() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    // Fetch profile information, rooms and conversations.
     useEffect(() => {
 
         const fetchProfileData = async () => {
@@ -40,36 +39,14 @@ function Profile() {
 
                 const [userResponse, roomsResponse, conversationsResponse] =
                     await Promise.all([
-
-                        fetch("http://localhost:8080/api/auth/me", {
-                            credentials: "include"
-                        }),
-
-                        fetch("http://localhost:8080/api/rooms", {
-                            credentials: "include"
-                        }),
-
-                        fetch("http://localhost:8080/api/chat/conversations", {
-                            credentials: "include"
-                        })
-
+                        api.get("/auth/me"),
+                        api.get("/rooms"),
+                        api.get("/chat/conversations")
                     ]);
 
-                if (!userResponse.ok) {
-                    throw new Error("Failed to retrieve profile information.");
-                }
-
-                if (!roomsResponse.ok) {
-                    throw new Error("Failed to retrieve room listings.");
-                }
-
-                if (!conversationsResponse.ok) {
-                    throw new Error("Failed to retrieve conversations.");
-                }
-
-                const userData = await userResponse.json();
-                const roomsData = await roomsResponse.json();
-                const conversationsData = await conversationsResponse.json();
+                const userData = userResponse.data;
+                const roomsData = roomsResponse.data;
+                const conversationsData = conversationsResponse.data;
 
                 setUser(userData);
                 setRooms(roomsData);
@@ -91,15 +68,12 @@ function Profile() {
 
     }, []);
 
-    // Get only the logged-in user's room listings.
     const myRooms = rooms.filter(
         room => Number(room.ownerId) === Number(user?.userId)
     );
 
-    // Each conversation represents a distinct other user.
     const peopleMessaged = conversations.length;
 
-    // Handle logout.
     const handleLogout = async () => {
 
         try {
@@ -122,7 +96,6 @@ function Profile() {
 
             <div className="layout">
 
-                {/* Sidebar */}
                 <aside className="sidebar">
 
                     <nav className="sidebar-nav">
@@ -171,7 +144,6 @@ function Profile() {
 
                 </aside>
 
-                {/* Main Profile Content */}
                 <main className="main-content profile-page">
 
                     <div className="page-header">
@@ -190,7 +162,6 @@ function Profile() {
 
                         <>
 
-                            {/* Profile Information */}
                             <section className="profile-information">
 
                                 <div className="profile-avatar">
@@ -215,7 +186,6 @@ function Profile() {
 
                             </section>
 
-                            {/* Profile Statistics */}
                             <section className="profile-statistics">
 
                                 <div className="profile-stat-card">
@@ -236,7 +206,6 @@ function Profile() {
 
                             </section>
 
-                            {/* My Rooms */}
                             <section className="my-rooms-section">
 
                                 <div className="my-rooms-header">

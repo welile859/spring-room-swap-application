@@ -5,6 +5,7 @@ import { useSearchParams } from "react-router-dom";
 import PublicSidebar from "../components/PublicSideBar";
 import Navbar from "../components/NavBar";
 import RoomCard from "../components/RoomCard";
+import api from "../services/api";
 
 function Home() {
 
@@ -28,31 +29,17 @@ function Home() {
 
             try {
 
-                const roomsResponse = await fetch(
-                    "http://localhost:8080/api/rooms"
-                );
+                const roomsResponse = await api.get("/rooms");
 
-                if (!roomsResponse.ok) {
-                    throw new Error("Failed to retrieve room listings.");
-                }
+                setRooms(roomsResponse.data);
 
-                const roomsData = await roomsResponse.json();
-                setRooms(roomsData);
+                try {
 
-                const userResponse = await fetch(
-                    "http://localhost:8080/api/auth/me",
-                    {
-                        credentials: "include"
-                    }
-                );
+                    const userResponse = await api.get("/auth/me");
 
-                if (userResponse.ok) {
+                    setCurrentUserId(Number(userResponse.data.userId));
 
-                    const userData = await userResponse.json();
-
-                    setCurrentUserId(Number(userData.userId));
-
-                } else {
+                } catch {
 
                     setCurrentUserId(null);
 
@@ -178,4 +165,3 @@ function Home() {
 }
 
 export default Home;
-

@@ -10,6 +10,7 @@ import {
 } from "react-icons/fi";
 
 import websocketService from "../services/webSocketServices";
+import api from "../services/api";
 import "./Chat.css";
 
 function Chat() {
@@ -26,14 +27,12 @@ function Chat() {
 
     const numericRecipientId = Number(recipientId);
 
-    // Scroll to the latest message whenever messages change.
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({
             behavior: "smooth"
         });
     }, [messages]);
 
-    // Load the current user, recipient name, and chat history.
     useEffect(() => {
         let active = true;
         let messageSubscription = null;
@@ -53,23 +52,11 @@ function Chat() {
 
         const loadChat = async () => {
             try {
-                // Retrieve the currently authenticated user.
-                const userResponse = await fetch(
-                    "http://localhost:8080/api/auth/me",
-                    {
-                        credentials: "include"
-                    }
-                );
-
-                if (!userResponse.ok) {
-                    throw new Error(
-                        "Could not retrieve user details."
-                    );
-                }
-
-                const user = await userResponse.json();
+                const userResponse = await api.get("/auth/me");
 
                 if (!active) return;
+
+                const user = userResponse.data;
 
                 setCurrentUser(user);
 
@@ -82,30 +69,21 @@ function Chat() {
                     return;
                 }
 
-                // Retrieve the recipient's name from conversations.
                 try {
-                    const conversationsResponse = await fetch(
-                        "http://localhost:8080/api/chat/conversations",
-                        {
-                            credentials: "include"
-                        }
+                    const conversationsResponse = await api.get(
+                        "/chat/conversations"
                     );
 
-                    if (conversationsResponse.ok) {
-                        const conversations =
-                            await conversationsResponse.json();
+                    const conversations = conversationsResponse.data;
 
-                        const conversation = conversations.find(
-                            item =>
-                                Number(item.otherUserId) ===
-                                numericRecipientId
-                        );
+                    const conversation = conversations.find(
+                        item =>
+                            Number(item.otherUserId) ===
+                            numericRecipientId
+                    );
 
-                        if (conversation && active) {
-                            setRecipientName(
-                                conversation.otherUserName
-                            );
-                        }
+                    if (conversation && active) {
+                        setRecipientName(conversation.otherUserName);
                     }
                 } catch (nameError) {
                     console.error(
@@ -114,13 +92,11 @@ function Chat() {
                     );
                 }
 
-                // Connect to WebSocket.
                 websocketService.connect(() => {
                     if (!active) return;
 
                     console.log("Connected to WebSocket!");
 
-                    // Subscribe to private messages.
                     messageSubscription = websocketService.subscribe(
                         "/user/queue/messages",
                         receivedMessage => {
@@ -129,7 +105,6 @@ function Chat() {
                                 receivedMessage
                             );
 
-                            // Identify the sender and recipient.
                             const senderId = Number(
                                 receivedMessage.senderId
                             );
@@ -138,8 +113,6 @@ function Chat() {
                                 receivedMessage.recipientId
                             );
 
-                            // Accept messages in either direction
-                            // within the currently open conversation.
                             const isCurrentConversation =
                                 (
                                     senderId === numericRecipientId &&
@@ -154,7 +127,6 @@ function Chat() {
                                 return;
                             }
 
-                            // Prevent duplicate messages.
                             setMessages(previousMessages => {
                                 const alreadyExists =
                                     previousMessages.some(
@@ -175,34 +147,18 @@ function Chat() {
                         }
                     );
 
-                    // Load previous messages.
-                    fetch(
-                        `http://localhost:8080/api/chat/messages/${numericRecipientId}`,
-                        {
-                            credentials: "include"
-                        }
-                    )
+                    api.get(`/chat/messages/${numericRecipientId}`)
                         .then(response => {
-                            if (!response.ok) {
-                                throw new Error(
-                                    "Could not load chat history."
-                                );
-                            }
-
-                            return response.json();
-                        })
-                        .then(previousMessages => {
                             if (!active) return;
 
-                            // Combine history with any messages
-                            // received while history was loading.
+                            const previousMessages = response.data;
+
                             setMessages(currentMessages => {
                                 const combinedMessages = [
                                     ...previousMessages,
                                     ...currentMessages
                                 ];
 
-                                // Remove duplicates using messageId.
                                 const uniqueMessages = Array.from(
                                     new Map(
                                         combinedMessages.map(msg => [
@@ -222,7 +178,9 @@ function Chat() {
                                     historyError
                                 );
 
-                                setError(historyError.message);
+                                setError(
+                                    "Could not load chat history."
+                                );
                             }
                         });
                 });
@@ -234,14 +192,15 @@ function Chat() {
                         fetchError
                     );
 
-                    setError(fetchError.message);
+                    setError(
+                        "Could not retrieve user details."
+                    );
                 }
             }
         };
 
         loadChat();
 
-        // Clean up the WebSocket subscription.
         return () => {
             active = false;
 
@@ -254,7 +213,6 @@ function Chat() {
 
     }, [numericRecipientId]);
 
-    // Send a message to the recipient.
     const sendMessage = event => {
         event.preventDefault();
 
@@ -280,7 +238,6 @@ function Chat() {
         setMessage("");
     };
 
-    // Format message timestamps.
     const formatMessageTime = sentAt => {
         if (!sentAt) return "";
 
@@ -293,7 +250,6 @@ function Chat() {
     return (
         <div className="chat-page">
 
-            {/* Chat Header */}
             <header className="chat-header">
 
                 <button
@@ -319,7 +275,6 @@ function Chat() {
 
             </header>
 
-            {/* Message Feed */}
             <main className="chat-messages">
 
                 {error && (
@@ -370,7 +325,6 @@ function Chat() {
 
             </main>
 
-            {/* Message Input */}
             <form
                 className="chat-input-container"
                 onSubmit={sendMessage}

@@ -13,7 +13,7 @@ import {
 
 import Navbar from "../components/NavBar";
 import websocketService from "../services/webSocketServices";
-import { logoutUser } from "../services/api";
+import api, { logoutUser } from "../services/api";
 
 import "./Messages.css";
 
@@ -35,22 +35,10 @@ function Messages() {
 
             try {
 
-                const response = await fetch(
-                    "http://localhost:8080/api/chat/conversations",
-                    {
-                        method: "GET",
-                        credentials: "include"
-                    }
-                );
-
-                if (!response.ok) {
-                    throw new Error("Failed to retrieve conversations.");
-                }
-
-                const data = await response.json();
+                const response = await api.get("/chat/conversations");
 
                 if (active) {
-                    setConversations(data);
+                    setConversations(response.data);
                     setError("");
                 }
 
@@ -159,7 +147,6 @@ function Messages() {
 
             <div className="layout">
 
-                {/* Left Navigation Sidebar */}
                 <aside className="sidebar">
 
                     <nav className="sidebar-nav">
@@ -205,7 +192,6 @@ function Messages() {
 
                 </aside>
 
-                {/* Main Messages Panel */}
                 <main className="main-content messages-page">
 
                     <div className="messages-container">
@@ -320,4 +306,3 @@ function Messages() {
 }
 
 export default Messages;
-
